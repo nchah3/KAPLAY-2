@@ -3,9 +3,6 @@ nn.on("load", () => {
     background: "#8cc1fa",
   });
 
-  // Enable Gravity //
-  setGravity(1100);
-
   // Load Audio Files //
   loadSound("collect", "media/audio/collect.wav");
   loadSound("soundtrack", "media/audio/soundtrack.mp3");
@@ -19,10 +16,14 @@ nn.on("load", () => {
   loadSprite("postalOfficeClosed", "media/sprites/post-office-closed.png");
   loadSprite("postalOfficeOpen", "media/sprites/post-office-open.png");
 
+  // Load Fonts //
+  loadFont("font", "media/fonts/font.ttf");
+
   // Start Background Music //
-  play("soundtrack", {
+  const music = play("soundtrack", {
     loop: true,
     volume: 0.05,
+    paused: true,
   });
 
   // Levels //
@@ -181,6 +182,8 @@ nn.on("load", () => {
         go(levels[player.level]);
       } else {
         timer.isRunning = false;
+        go("end");
+        player.level = 0;
       }
     }
   });
@@ -301,10 +304,74 @@ nn.on("load", () => {
     });
   }
 
+  scene("start", () => {
+    loadSprite("startBtn", "media/buttons/play-button.png");
+    loadSprite("musicPlayBtn", "media/buttons/music-play-button.png");
+    loadSprite("musicMuteBtn", "media/buttons/music-mute-button.png");
+
+    timer.opacity = 0;
+    packageCounter.opacity = 0;
+    player.opacity = 0;
+    setCursor("default");
+    player.pos = vec2(0, 0);
+    add([
+      text("Postal Rescue", {
+        align: "center",
+        width: 1000,
+        size: 90,
+        font: "font",
+      }),
+      pos(width() / 2 - 500, 100),
+      color(177, 43, 189),
+      fixed(),
+    ]);
+    add([
+      sprite("startBtn"),
+      scale(1 / 5),
+      pos(width() / 2 - 250, height() / 2 + 75),
+      color(255, 0, 255),
+      area(),
+      "play",
+      fixed(),
+    ]);
+    const musicBtn = add([
+      sprite("musicPlayBtn"),
+      scale(1 / 5),
+      pos(width() / 2 + 75, height() / 2 + 75),
+      color(255, 0, 255),
+      area(),
+      "music",
+      fixed(),
+    ]);
+
+    onClick("play", () => {
+      go("air");
+    });
+
+    onClick("music", () => {
+      if (music.paused) {
+        music.paused = false;
+        musicBtn.sprite = "musicMuteBtn";
+      } else {
+        music.paused = true;
+        musicBtn.sprite = "musicPlayBtn";
+      }
+    });
+  });
+
   scene("air", () => {
+    // Start Game //
+    setGravity(1100);
+    resetPlayer();
+    setCursor("none");
+    player.opacity = 1;
+    timer.opacity = 1;
+    packageCounter.opacity = 1;
+    timer.isRunning = true;
+
     // Load Sprites //
-    loadSprite("skyscraper", "media/obstacles/skyscraper.png");
-    loadSprite("bird", "media/enemies/bird.png");
+    loadSprite("skyscraper", "media/obstacles/skyscraper-outline.png");
+    loadSprite("bird", "media/enemies/bird-outline.png");
     loadSprite("cloud-round", "media/platforms/cloud/cloud-round.png");
     loadSprite("cloud-sharp-r", "media/platforms/cloud/cloud-sharp-r.png");
     loadSprite("cloud-sharp-l", "media/platforms/cloud/cloud-sharp-l.png");
@@ -411,8 +478,8 @@ nn.on("load", () => {
     loadSprite("grass-sharp-l", "media/platforms/grass/grass-sharp-r.png");
     loadSprite("grass-sharp-r", "media/platforms/grass/grass-sharp-l.png");
     loadSprite("grass-sharp", "media/platforms/grass/grass-sharp.png");
-    loadSprite("thornBush", "media/obstacles/thorn-bush.png");
-    loadSprite("dog", "media/enemies/dog.png");
+    loadSprite("thornBush", "media/obstacles/thorn-bush-outline.png");
+    loadSprite("dog", "media/enemies/dog-outline.png");
     loadSprite("background", "media/backgrounds/land-bg.png");
 
     // Set Background //
@@ -508,8 +575,8 @@ nn.on("load", () => {
   scene("water", () => {
     resetPlayer();
     // Load Sprites //
-    loadSprite("seaweed", "media/obstacles/seaweed.png");
-    loadSprite("pufferfish", "media/enemies/pufferfish.png");
+    loadSprite("seaweed", "media/obstacles/seaweed-outline.png");
+    loadSprite("pufferfish", "media/enemies/pufferfish-outline.png");
     loadSprite("sand-round", "media/platforms/sand/sand-round.png");
     loadSprite("sand-sharp-l", "media/platforms/sand/sand-sharp-r.png");
     loadSprite("sand-sharp-r", "media/platforms/sand/sand-sharp-l.png");
@@ -609,6 +676,47 @@ nn.on("load", () => {
     }
   });
 
-  go("air");
-  timer.isRunning = true;
+  scene("end", () => {
+    loadSprite("backBtn", "media/buttons/back-button.png");
+    timer.opacity = 0;
+    packageCounter.opacity = 0;
+    setGravity(0);
+    player.vel = vec2(0, 0);
+    player.opacity = 0;
+    setCursor("default");
+    player.pos = vec2(0, 0);
+    add([
+      text("Postal Rescue", {
+        align: "center",
+        width: 1000,
+        size: 90,
+        font: "font",
+      }),
+      pos(width() / 2 - 500, 100),
+      color(177, 43, 189),
+      fixed(),
+    ]);
+    add([
+      text(timer.text, { width: 1000, align: "center", size: 100 }),
+      pos(width() / 2 - 500, height() / 2 - 100),
+      fixed(),
+    ]);
+    timer.value = 0;
+
+    add([
+      sprite("backBtn"),
+      scale(1 / 5),
+      pos(width() / 2 - 90, height() / 2 + 100),
+      color(255, 0, 255),
+      area(),
+      "back",
+      fixed(),
+    ]);
+
+    onClick("back", () => {
+      go("start");
+    });
+  });
+
+  go("start");
 });
