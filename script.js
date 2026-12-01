@@ -16,6 +16,8 @@ nn.on("load", () => {
   loadSprite("postalOfficeClosed", "media/sprites/post-office-closed.png");
   loadSprite("postalOfficeOpen", "media/sprites/post-office-open.png");
 
+  loadSprite("titlePage", "media/images/title-page.png");
+
   // Load Fonts //
   loadFont("font", "media/fonts/font.ttf");
 
@@ -309,27 +311,24 @@ nn.on("load", () => {
     loadSprite("musicPlayBtn", "media/buttons/music-play-button.png");
     loadSprite("musicMuteBtn", "media/buttons/music-mute-button.png");
 
+    setBackground(255, 236, 194);
+
     timer.opacity = 0;
     packageCounter.opacity = 0;
     player.opacity = 0;
     setCursor("default");
     player.pos = vec2(0, 0);
     add([
-      text("Postal Rescue", {
-        align: "center",
-        width: 1000,
-        size: 90,
-        font: "font",
-      }),
-      pos(width() / 2 - 500, 100),
-      color(177, 43, 189),
+      sprite("titlePage"),
+      scale(1 / 5),
+      pos(center()),
+      anchor("center"),
       fixed(),
     ]);
     add([
       sprite("startBtn"),
       scale(1 / 5),
       pos(width() / 2 - 250, height() / 2 + 75),
-      color(255, 0, 255),
       area(),
       "play",
       fixed(),
@@ -338,7 +337,6 @@ nn.on("load", () => {
       sprite("musicPlayBtn"),
       scale(1 / 5),
       pos(width() / 2 + 75, height() / 2 + 75),
-      color(255, 0, 255),
       area(),
       "music",
       fixed(),
@@ -685,6 +683,8 @@ nn.on("load", () => {
     player.opacity = 0;
     setCursor("default");
     player.pos = vec2(0, 0);
+    setBackground(255, 236, 194);
+
     add([
       text("Postal Rescue", {
         align: "center",
@@ -704,10 +704,17 @@ nn.on("load", () => {
     timer.value = 0;
 
     add([
+      sprite("titlePage"),
+      scale(1 / 5),
+      pos(center()),
+      anchor("center"),
+      fixed(),
+    ]);
+
+    add([
       sprite("backBtn"),
       scale(1 / 5),
       pos(width() / 2 - 90, height() / 2 + 100),
-      color(255, 0, 255),
       area(),
       "back",
       fixed(),
