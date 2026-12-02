@@ -17,6 +17,7 @@ nn.on("load", () => {
   loadSprite("postalOfficeOpen", "media/sprites/post-office-open.png");
 
   loadSprite("titlePage", "media/images/title-page.png");
+  loadSprite("backBtn", "media/buttons/back-button-rect.png");
 
   // Load Fonts //
   loadFont("font", "media/fonts/font.ttf");
@@ -306,8 +307,50 @@ nn.on("load", () => {
     });
   }
 
+  scene("panels", () => {
+    timer.opacity = 0;
+    packageCounter.opacity = 0;
+    player.opacity = 0;
+    setCursor("default");
+    player.pos = vec2(0, 0);
+
+    setBackground(255, 255, 255);
+
+    for (let i = 1; i < 5; i++) {
+      loadSprite(`panel${i}`, `media/images/panel${i}.png`);
+    }
+    let num = 1;
+    const panel = add([
+      sprite("panel1"),
+      scale(1 / 4.5),
+      fixed(),
+      anchor("center"),
+      pos(center()),
+    ]);
+
+    add([
+      sprite("backBtn", {
+        flipX: true,
+      }),
+      scale(1 / 8),
+      pos(width() - 300, height() - 200),
+      area(),
+      "next",
+      fixed(),
+    ]);
+
+    onClick("next", () => {
+      if (num < 4) {
+        num++;
+        panel.sprite = `panel${num}`;
+      } else {
+        go("start");
+      }
+    });
+  });
+
   scene("start", () => {
-    loadSprite("startBtn", "media/buttons/play-button.png");
+    loadSprite("startBtn", "media/buttons/play-button-rect.png");
     loadSprite("musicPlayBtn", "media/buttons/music-play-button.png");
     loadSprite("musicMuteBtn", "media/buttons/music-mute-button.png");
 
@@ -327,16 +370,17 @@ nn.on("load", () => {
     ]);
     add([
       sprite("startBtn"),
-      scale(1 / 5),
-      pos(width() / 2 - 250, height() / 2 + 75),
+      scale(1 / 6),
+      pos(width() / 2 - 7, height() / 2 + 170),
       area(),
+      anchor("center"),
       "play",
       fixed(),
     ]);
     const musicBtn = add([
       sprite("musicPlayBtn"),
-      scale(1 / 5),
-      pos(width() / 2 + 75, height() / 2 + 75),
+      scale(1 / 10),
+      pos(width() - 150, height() - 150),
       area(),
       "music",
       fixed(),
@@ -377,6 +421,7 @@ nn.on("load", () => {
     loadSprite("background", "media/backgrounds/sky-bg.png");
 
     // Set Background //
+    setBackground("#8cc1fa");
     add([sprite("background"), pos(-1000, -1000), z(-10)]);
 
     // Set Package Counter //
@@ -675,7 +720,6 @@ nn.on("load", () => {
   });
 
   scene("end", () => {
-    loadSprite("backBtn", "media/buttons/back-button.png");
     timer.opacity = 0;
     packageCounter.opacity = 0;
     setGravity(0);
@@ -686,35 +730,25 @@ nn.on("load", () => {
     setBackground(255, 236, 194);
 
     add([
-      text("Postal Rescue", {
-        align: "center",
-        width: 1000,
-        size: 90,
-        font: "font",
-      }),
-      pos(width() / 2 - 500, 100),
-      color(177, 43, 189),
-      fixed(),
-    ]);
-    add([
-      text(timer.text, { width: 1000, align: "center", size: 100 }),
-      pos(width() / 2 - 500, height() / 2 - 100),
-      fixed(),
-    ]);
-    timer.value = 0;
-
-    add([
       sprite("titlePage"),
       scale(1 / 5),
       pos(center()),
       anchor("center"),
       fixed(),
     ]);
+    add([
+      text(timer.text, { width: 1000, align: "center", size: 100 }),
+      pos(width() / 2, height() / 2 + 200),
+      color(66, 58, 122),
+      fixed(),
+      anchor("center"),
+    ]);
+    timer.value = 0;
 
     add([
       sprite("backBtn"),
-      scale(1 / 5),
-      pos(width() / 2 - 90, height() / 2 + 100),
+      scale(1 / 8),
+      pos(width() / 2 - 650, height() / 2 + 200),
       area(),
       "back",
       fixed(),
@@ -725,5 +759,5 @@ nn.on("load", () => {
     });
   });
 
-  go("start");
+  go("panels");
 });
